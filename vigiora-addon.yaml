@@ -22,7 +22,7 @@ languages: [en]                   # languages of the README and the how-to
 
 # ---- Compatibility --------------------------------------------------------------------------------------
 vigiora:
-  min_version: 1.14.3             # TODO: the first Vigiora Server release with add-on robot access (API 1.135.0)
+  min_version: 1.15.0             # add-on robot access came in Vigiora Server 1.15.0 (API 1.135.0)
   addon_api: 1                    # the add-on API version; 1 is today's protocol
 
 # ---- Hardware: what the server checks before it installs. Every field is optional. -----------------------
