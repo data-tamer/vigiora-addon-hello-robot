@@ -129,10 +129,12 @@ class HelloRobot:
                 job = robot.play_melody(s["melody"])
                 self.watcher.watch_job(cid, job)
                 log.info("robot %s: playing %r (job %s, away ~%s s)", cid, s["melody"], job.job_id, job.ready_after_s)
-        except NotAllowed:
-            log.warning("robot %s: robot access is off for this add-on (the owner can turn it on in Vigiora)", cid)
-        except (RobotBusy, RobotOffline) as e:
-            log.info("robot %s: not now (%s)", cid, e.code or e)
+        except NotAllowed as e:
+            log.warning("robot %s: not allowed (%s). The owner can turn robot access on in Vigiora.", cid, e.reason or e)
+        except RobotBusy as e:
+            log.info("robot %s: busy (%s), not now", cid, e.reason or e)
+        except RobotOffline:
+            log.info("robot %s: offline, not now", cid)
         except AddonError as e:
             log.warning("robot %s: %s", cid, e)
 
@@ -145,6 +147,11 @@ class HelloRobot:
                     robot.turn(amount, ms=350)
                 except RateLimited as e:
                     self.client.sleep(e.retry_after)
+                except RobotBusy as e:
+                    if e.reason == "stopped":       # someone pressed Stop: they win, stop looking around
+                        log.info("robot %s: stopped by someone else, not driving", robot.camera_id)
+                        return
+                    raise
                 if self.client.sleep(0.6):
                     break
         finally:

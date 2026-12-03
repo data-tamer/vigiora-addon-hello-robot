@@ -74,3 +74,13 @@ def test_without_robot_access_it_does_nothing(fake_vigiora, running):
     fake_vigiora.wait_for(lambda f: False, timeout=0.5)
     assert not labels(fake_vigiora, "robot:motion")
     assert not commands(fake_vigiora, "robot/actions/light")
+
+
+def test_look_around_gives_way_to_a_person_pressing_stop(fake_vigiora, running):
+    fake_vigiora.set_config(look_around="true")
+    assert fake_vigiora.wait_for(lambda f: labels(f, "robot:status"))
+    fake_vigiora.press_stop(ROBOT)
+    fake_vigiora.set_wifi_motion(ROBOT, True)
+    assert fake_vigiora.wait_for(lambda f: any(c["status"] == 409 for c in commands(f, "ptz/actions/move")), timeout=5)
+    fake_vigiora.wait_for(lambda f: False, timeout=1.5)
+    assert [c["status"] for c in commands(fake_vigiora, "ptz/actions/move")] == [409]

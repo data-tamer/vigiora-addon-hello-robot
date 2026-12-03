@@ -36,7 +36,7 @@ Hello Robot looks after the Vigiora Robots you assign to it:
 
 ## Permissions
 
-`cameras:read` (to know which cameras are assigned), `events:write` (to post its results) and `robot:control` (to read the robot and send it commands). Every robot command it sends is listed on the add-on's page.
+`cameras:read` (to know which cameras are assigned), `streams:read` (to take the picture), `events:write` (to post its results) and `robot:control` (to read the robot and send it commands). Every robot command it sends is listed on the add-on's page.
 
 ## Troubleshooting
 

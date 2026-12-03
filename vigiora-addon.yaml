@@ -53,7 +53,7 @@ run:
 
 # ---- Permissions: ask for the least you need. The administrator sees this list before turning it on. -----
 permissions:
-  scopes: [cameras:read, events:write, robot:control]
+  scopes: [cameras:read, streams:read, events:write, robot:control]   # streams:read: the snapshot
   # robot:control: full control of the Vigiora Robots assigned to the add-on (drive, light, camera, sensors,
   # Bluetooth). The owner must allow it when installing, and can turn it off later on the add-on's page.
   # all of them: cameras:read, streams:read, events:write, alerts:write, recordings:read, faces:read,

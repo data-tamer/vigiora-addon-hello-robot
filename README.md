@@ -55,9 +55,11 @@ for event in client.watch_robots():           # robot.wifi_motion.started/ended,
 | Wi-Fi movement | `wifi_motion()`, `set_wifi_motion()` | only while the wheels are still |
 | Room scan | `sense(seconds)` | nearby Wi-Fi networks and a movement window |
 | Patrol | `patrol(minutes, goal)`, `stop_patrol()` | uses AI credits |
-| Bluetooth | `bluetooth_scan()`, `find_keyboards()`, `play_melody()`, `wait_job()` | a job: the robot is away 20 to 40 s; 1 scan a minute; MIDI keyboards only |
+| Bluetooth | `bluetooth_scan()`, `find_keyboards()`, `play_melody()`, `wait_job()` | a job: the robot is away 20 to 40 s; 1 Bluetooth job a minute; MIDI keyboards only |
 
-Errors: `NotAllowed` (403, no robot access), `RobotBusy` (409, patrol or Bluetooth job), `RobotOffline` (423), `RobotUnsupported`, `BatteryLow`, `RateLimited` (429).
+Errors: `NotAllowed` (403, `.reason` such as `robot_access_off` or `not_assigned`), `RobotBusy` (409, `.reason` `bluetooth`, `patrol`, or `stopped` when a person pressed Stop in the last 3 s: Stop always wins), `RobotOffline` (423), `RobotUnsupported`, `BatteryLow`, `RateLimited` (429).
+
+The manifest asks for `cameras:read` (list the assigned cameras), `streams:read` (snapshots), `events:write` (post results) and `robot:control`.
 
 ## Make it yours
 
