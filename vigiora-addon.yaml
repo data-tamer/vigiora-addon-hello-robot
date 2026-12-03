@@ -1,0 +1,85 @@
+# The manifest of a Vigiora add-on (format version 1).
+# The Vigiora cloud reads this file when you submit the repository, and shows most of it on your add-on's page.
+# Check it any time with:  vigiora-addon validate .
+# An unknown key anywhere is an error, so a typo cannot pass silently.
+
+manifest: 1                       # the format version; always 1 for now
+
+# ---- Identity -------------------------------------------------------------------------------------------
+id: hello-robot                   # 3 to 40 characters: a-z, 0-9, hyphen, starting with a letter. Never changes.
+                                  # Not allowed: objects, plates, faces, vision, core-ai, guardian, vigiora,
+                                  # or a name starting with vigiora-, hal-, official-
+name: Hello Robot                 # 3 to 60 characters
+summary: Reads a Vigiora Robot and lights it up when someone moves near it. A starting point for robot add-ons.   # 10 to 120 characters
+version: 0.1.0                    # semantic version. It must be higher than your last approved version.
+author:
+  name: Your Name                 # change this
+  # url: https://example.com      # optional, https only
+licence: Apache-2.0               # an SPDX id (MIT, Apache-2.0, GPL-3.0-only...) or Proprietary
+# homepage: https://github.com/your-name/hello-robot   # optional, https only
+categories: [automation, sensors]             # 1 to 3 of: vision, audio, sensors, automation, analytics, integration, other
+languages: [en]                   # languages of the README and the how-to
+
+# ---- Compatibility --------------------------------------------------------------------------------------
+vigiora:
+  min_version: 1.14.3             # TODO: the first Vigiora Server release with add-on robot access (API 1.135.0)
+  addon_api: 1                    # the add-on API version; 1 is today's protocol
+
+# ---- Hardware: what the server checks before it installs. Every field is optional. -----------------------
+hardware:
+  arch: [amd64, arm64]            # amd64, arm64
+  os: [linux]                     # linux, macos, windows
+  cpu_min_cores: 1
+  ram_min_gb: 0.25
+  disk_min_gb: 0.1
+  # gpu:                          # no GPU needed here. For a GPU add-on:
+  #   required: true
+  #   vendor: [nvidia]            # nvidia, amd, intel, apple
+  #   min_vram_gb: 6
+  devices: []                     # usb, zigbee, bluetooth, serial, microphone, speaker
+  notes: Needs nothing special. It runs on a Raspberry Pi 4.   # at most 300 characters
+
+# ---- How it runs ----------------------------------------------------------------------------------------
+run:
+  kind: compose                   # the only kind today
+  compose: compose.yaml           # path in this repository
+  source: build                   # build: the server builds the image from this commit (see the Dockerfile)
+                                  # image: the server pulls an image you published. Then list every image below.
+  # images:                       # only for source: image. Every image the compose file uses, pinned by digest:
+  #   - docker.io/you/hello-robot@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+  privileged: false               # true is flagged to the reviewer. Keep it false unless you really need it.
+  network: outbound               # none, outbound or host. host is flagged to the reviewer.
+  ports: []                       # inbound ports it listens on, if any. This add-on listens on none.
+
+# ---- Permissions: ask for the least you need. The administrator sees this list before turning it on. -----
+permissions:
+  scopes: [cameras:read, events:write, robot:control]
+  # robot:control: full control of the Vigiora Robots assigned to the add-on (drive, light, camera, sensors,
+  # Bluetooth). The owner must allow it when installing, and can turn it off later on the add-on's page.
+  # all of them: cameras:read, streams:read, events:write, alerts:write, recordings:read, faces:read,
+  #              iot:read, iot:write, robot:control
+
+# ---- Price ----------------------------------------------------------------------------------------------
+price:
+  model: free                     # free, per_camera_month, per_server_month, one_off
+  amount_usd: 0                   # 0.50 to 500 when it is not free
+
+# ---- Reserved for later phases. They are checked for shape now and not acted on yet. -----------------------
+events:                           # the server events this add-on wants. Today the kit polls for all of them.
+  - addon.assignment_changed
+  - addon.config_updated
+  - robot.wifi_motion.started
+  - robot.job.finished
+settings:                         # settings Vigiora will draw for the add-on (per server, per camera)
+  server:
+    - {key: light_seconds, type: number, label: Light on for (seconds), default: 20, min: 1, max: 600}
+    - {key: cooldown_sec, type: number, label: Wait between reactions (seconds), default: 60, min: 0, max: 3600}
+    - {key: report_sec, type: number, label: Post the robot state every (seconds), default: 60, min: 5, max: 3600}
+    - {key: look_around, type: switch, label: Turn to look around on movement, default: false,
+       help: "Two short turns each way, then stop. The robot drives, so keep the floor around it clear."}
+    - {key: melody, type: text, label: Melody on the Bluetooth piano on movement, default: "",
+       help: "Empty: none. Notes like C4:300 E4:300 G4:600 (R:200 is a rest), or a built-in melody name. The robot is away about 30 s while it plays."}
+  camera: []
+ui:                               # pages and panels the add-on adds to Vigiora
+  views: []
+labels: ["robot:"]                # result namespaces it emits: robot:status, robot:motion, robot:melody
