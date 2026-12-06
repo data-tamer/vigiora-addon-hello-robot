@@ -88,7 +88,14 @@ class HelloRobot:
                                 "wifi_motion": s.wifi_motion, "score": s.wifi_motion_score, "low_battery": s.low_battery,
                                 "battery_pct": s.battery_pct, "driven_by": s.driven_by}
             self.client.post_event("robot:status", monitor_id=cid, payload=states[str(cid)])
-        self.client.heartbeat(extra={"robots": states})
+        self.client.heartbeat(extra={"robots": states, "status": self.status(states)})
+
+    def status(self, states):
+        """What the add-on is doing, shown on its card in Vigiora ("Working · Cameras: 1"). Optional; Vigiora
+        Server 1.19 and later show it, older ones ignore it. At most 4 KB; never about processor or memory
+        (Vigiora measures those itself)."""
+        online = sum(1 for st in states.values() if st.get("online"))
+        return {"state": "working" if online else "waiting_for_cameras", "cameras": online}
 
     def on_robot_event(self, ev):
         cid = ev.data["camera_id"]

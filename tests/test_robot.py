@@ -36,6 +36,13 @@ def test_reports_the_robot_state(fake_vigiora, running):
     assert fake_vigiora.wait_for(lambda f: any("robots" in (m["body"].get("extra") or {}) for m in f.metrics))
 
 
+def test_says_what_it_is_doing(fake_vigiora, running):
+    """The status report on the add-on's card: working, with its one robot online."""
+    assert fake_vigiora.wait_for(lambda f: any("status" in (m["body"].get("extra") or {}) for m in f.metrics))
+    s = next(m["body"]["extra"]["status"] for m in fake_vigiora.metrics if "status" in (m["body"].get("extra") or {}))
+    assert s == {"state": "working", "cameras": 1}
+
+
 def test_only_robots_get_status(fake_vigiora, running):
     assert fake_vigiora.wait_for(lambda f: len(labels(f, "robot:status")) >= 2, timeout=4)
     assert {e["monitor_id"] for e in labels(fake_vigiora, "robot:status")} == {ROBOT}
